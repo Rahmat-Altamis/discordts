@@ -3,10 +3,17 @@ import json
 from datetime import date
 from discord import app_commands
 import datetime
+from discord.ext import commands
+import csv
+import random
+from datetime import datetime, timedelta
 
-class bot(discord.Client):
-    async def on_ready(self):
-        print(f'Logged in as {self.user} (ID: {self.user.id})')
+intents = discord.Intents.default()
+
+bot = commands.Bot(
+    command_prefix="!",
+    intents=intents
+)
 
     
 intents = discord.intents.default()
@@ -38,14 +45,27 @@ async def regist(interaction: discord.interactions):
         interaction.response.send_message("you can't double register mate")
         return
     else:
-        data[str(cid)] = names  
+        data[str(cid)] = {
+            "username":names,
+            "gamblemoney":0,
+            "currentmoney":0,
+            "usedmoney": 0,
+            "moneyin": 0,
+            "moneyout": 0,
+            "transactionhistory":{
+                "subjects":[],
+                "usedin": [],
+                "date":[]
+            }
+        
+        }
 
         
         with open("data.json", "w") as wrt:
             json.dump(data, wrt, indent=4)
 
         
-    await interaction.response.send_message(f"registered as:{cid}")
+    await interaction.response.send_message(f"registered as:{names} with id of {cid}")
 
 @bot.tree.command(name="money input", description="well used to add money to your account!")
 @app_commands.describe(monyinsource="money source :)", hwmnymoney="how many did you get brother")
@@ -133,11 +153,11 @@ async def calculate(interaction: discord.interactions, rsnmoney= str, usedmoney:
     newusedmoney = usdmoney + usedmoney
 
 
-    data[usid]["currentmoney"] += nowmoney
+    data[usid]["currentmoney"] -= nowmoney
     data[usid]["usedmoney"] += newusedmoney
     data[usid]["transactionhistory"]["subjects"] .append(rsnmoney)
     data[usid]["transactionhistory"]["usedin"].append("out")
-    data[usid]["transactionhistory"]["date"].append(water=datetime.datetime.now())
+    data[usid]["transactionhistory"]["date"].append(datetime.datetime.now())
     data[usid]["moneyout"] += usedmoney
 
     with open("data.json", "w") as json:
@@ -146,3 +166,69 @@ async def calculate(interaction: discord.interactions, rsnmoney= str, usedmoney:
     await interaction.response.send_message(f"data in for new transaction {names}!, keep spending your money its chrismast time!")
     await interaction.followup.send(f"currentmoney: {nowmoney}, used money {newusedmoney}, money in {moneyin} and with the newest out of {usedmoney} with a reason of {rsnmoney}")
 
+@bot.tree.command(name="random jokes (made by LLM)", description="use 1000 joke example from kaggle, use randint to choose one")
+async def hello(interaction: discord.Interaction):
+
+    with open('shortjokes.csv', mode='r', newline='',) as file:
+        reader = csv.reader(file)
+        rows = list(reader)
+
+        number = random.randint(1, 231657)
+        response = rows[number][1]
+
+    await interaction.response.send_message(f"{response}")
+    return
+
+@bot.tree.command(name="crowd funding", description="collecting money to gamble (this is not for economics slash system)")
+async def crowdfund(interaction: discord.Interaction):
+    usid = interaction.user.id
+
+    with open("data.json", "r") as f:
+            data = json.load(f)
+
+    if usid not in data:
+        await interaction.response.send_message("mate, register yourself by /register")
+        return
+
+    lastpull = data[usid]["lastfund"]
+    now = datetime.now()
+    wait = timedelta(hours=24)-(now-lastpull)
+
+    if (now - lastpull) < timedelta(hours=24):
+        await interaction.response.send_message(f"im sorry crowd funding could only be used once per day wait for  {wait}")
+
+    curgamble = data[usid]["gamblemoney"]
+    crowdfunded = random.randint(25, 60)
+
+    currgamblemoney = curgamble + crowdfunded
+
+    data[usid]["gamblemoney"] = currgamblemoney
+    data[usid]["lastfund"].append(datetime.datetime.now())
+
+    with open("data.json", "w") as json:
+     json.dump(data, json, indent= 3)
+
+    await interaction.response.send_message(f"the crowd fund you {crowdfunded} your balance is now {currgamblemoney}, LETS GO GAMBLING!")
+
+
+
+@bot.tree.command(name="gamble?? (red or blue type)", description="well obviously, gambling you have 2 choice which double or nothing!")
+
+async def gamble(interaction: discord.Interaction, type:str, gmblemoney:int = 0):
+    usid = interaction.user.id
+    name = interaction.user.name
+
+    curgamble = data[usid]["gamblemoney"]
+
+    if gmblemoney<0:
+        rslt = random.randint("red", "blue")
+           
+        await interaction.response.send_message(f"another people gamble nothing but the result is {rslt}!")
+
+    if gmblemoney>curgamble:
+        await interaction.response.send_message("im sorry we dont provide any loan here")
+
+    
+    
+
+    
