@@ -7,6 +7,14 @@ from discord.ext import commands
 import csv
 import random
 from datetime import datetime, timedelta
+from openrouter import OpenRouter
+import pillow
+
+client = OpenRouter(
+    api_key="YOUR_API_KEY",
+    server_url="https://ai.hackclub.com/proxy/v1",
+)
+
 
 intents = discord.Intents.default()
 
@@ -259,11 +267,141 @@ async def gamble(interaction: discord.Interaction, type:str, gmblemoney:int = 0)
      await interaction.response.send_message(f"OOF you lost {gmblemoney} from your wallet try again? (your balance is {si}")
 
     
+@bot.tree.command(name="gamble roullete", description="gamble your money in roullete wheel (1-8) with up to 8x multiplier")
+@app_commands.describe(number="choose a number from 1-8", gmblerlt="how much money you wanna spend on the roullete")
+async def roullete(interaction: discord.Interaction, number:int, gmblerlt:int = 0):
+    usid = interaction.user.id
+    name = interaction.user.name
 
-    
-    
+    with open("data.json", "r") as f:
+            data = json.load(f)
 
-    
-    
+    crgamble = data[usid]["gamblemoney"]    
 
-    
+    if gmblerlt<0:
+        roullete = random.randint(1, 8)
+        await interaction.response.send_message(f"congrats you gamble nothing but the roullete result is {roullete}, cheap delusioner @{name}")
+        return
+
+    if gmblerlt>crgamble:
+        await interaction.response.send_message("GUYS! THIS GUY WANNA ROB ME, HELP!")
+        return
+
+    if number not in range(1, 9):
+        await interaction.response.send_message("umm okay but please choose a number from 1 to 8 only, you could count right?")
+        return
+
+    roulleterslt = random.randint(1, 8)
+
+    if roulleterslt==number:
+        await interaction.response.send_message(f"CONGRATS! {name} you win!")
+
+        gambling =(crgamble - gmblerlt) + (gmblerlt * 8)
+        data[usid]["gamblemoney"]= gambling
+
+        with open("data.json", "w") as json:
+                 json.dump(data, json, indent=3)
+
+        await interaction.followup.send(f"your win {gmblerlt * 8} and with new balance of {gambling}")
+        return
+
+    else:
+        await interaction.response.send_message(f"OOF you lost {gmblerlt} from your wallet try again? (your balance is {crgamble - gmblerlt})")
+
+        gambling =(crgamble - gmblerlt)
+        data[usid]["gamblemoney"]= gambling
+
+        with open("data.json", "w") as json:
+                 json.dump(data, json, indent=3)
+
+        await interaction.followup.send(f"your lost {gmblerlt} and with new balance of {gambling} aww so sad")
+        return
+
+@bot.tree.command(name="gamble check", description="i mean you wanna gamble but dont know your financial condition right? check it")
+async def chick(interaction: discord.interactions):
+    usid = interaction.user.id
+    name = interaction.user.name
+
+    with open("data.json", "r") as f:
+            data = json.load(f)
+
+    if usid not in data:
+        await interaction.response.send_message("mate, register yourself by /register")
+        return
+
+    gamblemoney= data["usid"]["gamblemoney"]
+
+    if gamblemoney < 0:
+        await interaction.response.send_message("well let me guess.... you either good boy that never gamble, or a worst gambler that lost all your money, anyway your balance is 0 go crowdfunding mate or maybe ask some from yout friends")
+        return
+
+    if gamblemoney < 50:
+        await interaction.response.send_message(f"your balance is {gamblemoney} not bad but LETS GO GAMBLING!!!!")
+        return
+
+    if gamblemoney > 100:
+        await interaction.response.send_message(f"your balance is {gamblemoney} nice brother/sister, but dont forget to gamble responsibly")
+        return
+
+    if gamblemoney < 1500:
+        await interaction.response.send_message(f"MAFIA YOU ARE FOR SURE A MAFIA, your balance is {gamblemoney} YOU ARE A MAFIA")
+        return
+
+@bot.tree.command(name="AI/LLM", description="ask him maybe he could give you candy for new year")
+@app_commands.describe(prompt="ask him anything")
+async def ai(interaction: discord.Interaction, prompt:str):
+    response = client.chat(
+        model="qwen/qwen3-32b",
+        messages={
+             {"role": "user", "content": prompt}
+        }
+    )
+
+    await interaction.response.send_message(f"{response.choices[0].message.content}")
+    return
+
+@bot.tree.command(name="wallet roast", description="what if an LLM roast your wallet?")
+async def roast(interaction: discord.Interaction):
+    usid = interaction.user.id
+    name = interaction.user.name
+
+    with open("data.json", "r") as f:
+         data = json.load(f)
+
+    if usid not in data:
+        await interaction.response.send_message("mate, the bot cant roast your wallet when you dont even have one here, register yourself")
+        return
+
+    wallet = data["usid"]
+
+    prompt = f"roast this wallet balance of {name} with detailed json in here: {wallet}: with a reason"
+
+    response = client.chat.send(
+    model="qwen/qwen3-32b",
+    messages=[
+        {"role": "user", "content": prompt}
+    ],
+    stream=False,
+    )
+    await interaction.response.send_message("goodluck mate")
+    await interaction.followup.send_message(f"{response.choices[0].message.content}")
+
+@bot.tree.command(name="wallet check", description="check your wallet balance")
+async def check(interaction: discord.Interaction):
+    usid = interaction.user.id
+
+    with open("data.json", "r") as f:
+            data = json.load(f)
+
+    if usid not in data:
+        await interaction.response.send_message("mate, REGISTER YOURSELF BY THE SLASH COMMAND")
+        return
+
+    crb = data["usid"]["currentmoney"]
+    used = data["usid"]["usedmoney"]
+    mnyin = data["usid"]["moneyin"]
+    mnyout = data["usid"]["moneyout"]
+    transaction = data["usid"]["transactionhistory"]
+
+    await interaction.response.send_message(f"your current balance is {crb}, used money is {used}, money in is {mnyin}, money out is {mnyout}, transaction history is {transaction}")
+
