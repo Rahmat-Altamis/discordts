@@ -1,1 +1,18 @@
-{}
+{
+    "123456789": {
+        "current_money": 500000,
+        "money_used": 0,
+        "money_in": 500000,
+        "transaction_history": {
+            "subjects": [
+                "Salary"
+            ],
+            "used_in": [
+                "in"
+            ],
+            "dates": [
+                "2026-12-23 13:30:00"
+            ]
+        }
+    }
+}

@@ -166,7 +166,7 @@ async def calculate(interaction: discord.interactions, rsnmoney= str, usedmoney:
     await interaction.response.send_message(f"data in for new transaction {names}!, keep spending your money its chrismast time!")
     await interaction.followup.send(f"currentmoney: {nowmoney}, used money {newusedmoney}, money in {moneyin} and with the newest out of {usedmoney} with a reason of {rsnmoney}")
 
-@bot.tree.command(name="random jokes (made by LLM)", description="use 1000 joke example from kaggle, use randint to choose one")
+@bot.tree.command(name="random jokes", description="use 23910 joke example from kaggle, use randint to choose one")
 async def hello(interaction: discord.Interaction):
 
     with open('shortjokes.csv', mode='r', newline='',) as file:
@@ -213,20 +213,55 @@ async def crowdfund(interaction: discord.Interaction):
 
 
 @bot.tree.command(name="gamble?? (red or blue type)", description="well obviously, gambling you have 2 choice which double or nothing!")
-
+@app_commands.describe(type="well uhh red or blue do you chose?", gmblemoney="how much money do you want to gamble?")
 async def gamble(interaction: discord.Interaction, type:str, gmblemoney:int = 0):
     usid = interaction.user.id
     name = interaction.user.name
+
+    with open("data.json", "r") as f:
+                data = json.load(f)
 
     curgamble = data[usid]["gamblemoney"]
 
     if gmblemoney<0:
         rslt = random.randint("red", "blue")
            
-        await interaction.response.send_message(f"another people gamble nothing but the result is {rslt}!")
-
+        await interaction.response.send_message(f"another people gamble nothing,but the result is {rslt}!")
+        return
     if gmblemoney>curgamble:
         await interaction.response.send_message("im sorry we dont provide any loan here")
+        return
+    if type not in ["red", "blue"]:
+        await interaction.response.send_message("sorry but the type you gambling is not valid please enter valid string")
+        return
+
+
+    results = random.randint("red", "blue")
+    
+    if results==type:
+                so= (curgamble + gmblemoney)
+    
+                data[usid]["gamblemoney"]= so
+                with open("data.json", "w") as json:
+                     json.dump(data, json, indent= 3)
+    
+                await interaction.response.send_message(f"CONGRATS! {name} you win {gmblemoney*2}!!! with gamble balance of {so}")
+                return
+    
+    
+    else:
+     si=(curgamble - gmblemoney)
+
+     data[usid]["gamblemoney"]= si
+     with open("data.json", "w") as json:
+         json.dump(data, json, indent=3)
+
+     await interaction.response.send_message(f"OOF you lost {gmblemoney} from your wallet try again? (your balance is {si}")
+
+    
+
+    
+    
 
     
     
