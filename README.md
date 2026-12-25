@@ -78,6 +78,7 @@ For example, if I search for "wheel name for Discord bot", it could be an articl
 So I usually split my searches into smaller questions, like "how to import active user list Discord" and similar queries.
 
 I don't get a real answer in one click because I need to learn and understand how to integrate it into my code.
+note: ive host it on the vps, it might need some changes in library and venv settings
 
 Also, this README is really written by me, but it's still rough. I'm gonna ask AI to wrap it into a good layout, but never change more than that. Maybe you could see it because I will do a double commit for it!
 
