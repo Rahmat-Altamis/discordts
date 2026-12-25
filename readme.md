@@ -1,52 +1,84 @@
-DISCORD BOT!
-a discord bot with random thing (command)
+# Discord Bot!
 
-hello everyone this is a discord bot that i made with my own mind and no brain outsourcing its really random with it has so many function such for economics even gambling, it needed hackclub AI key for some AI authorization, it not solve any of your problem - well maybe if you dont know how to make an discord bot which is a really small parameters
+### A Discord bot with random things (commands).
 
-installation:
-first: download main.py
+Hello everyone! This is a Discord bot that I made with my own mind and no brain outsourcing. It's really random, and it has so many functions, such as economics and even gambling.
+
+It needs a Hack Club AI key for some AI authorization. It won't solve any of your problems — well, maybe if you don't know how to make a Discord bot, which is a really small parameter.
+
+## Installation
+
+**First:** Download `main.py` or clone the repository:
+
+```bash
 git clone https://github.com/Rahmat-Altamis/discordts
+```
 
-and idk but apparently im in arch linux which needs some "speciliazation" for installing the library which:
+And IDK, but apparently I'm on Arch Linux, which needs some "specialization" for installing the libraries.
 
-"python -m venv .venv"
-"source activate .venv/bin/activate"
+First, create a virtual environment:
 
-or generally speaking just make an virtual environtment and then install some library with pip which is for:
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
 
+Or generally speaking, just make a virtual environment and then install some libraries with pip:
+
+```bash
 pip install discord.py
 pip install openrouter
 pip install pillow
 pip install requests
+```
 
-and input your token in the key.json which stands:
+Then, input your tokens in `key.json`, which contains:
 
-hckey= your hackclub AI key
-keydc= your discord bot token
+```json
+{
+    "hckey": "your hackclub AI key",
+    "keydc": "your discord bot token"
+}
+```
 
-Function: 
-this is the command list for the bot:
+## Functions
 
-/hello = say hello to the bot, not really introduce it though
-/help = it would joke its new there
-/quote = give some jokes??? well thats not funny
-/register = register your name for other function such gambling and MORE
-/money input = to input your income money money
-/money = to input the money you use
-/randomjokes = from shortjokes.csv it would randint a number an a joke from the data would be imported
-/crowdfunding = ask the crowd for gamble money
-/redbluegamble = gamble for red or blue would double the money you input if you win
-/gambleroullete= gamble in roullete would multiply the money by 8
-/gamblecheck= to check your gamble balance (yes its different from the money balance)
-/aillm = ask AI about things your inputted
-/walletroast = ask ai to roast your wallet via hackclub ai 
-/walletcheck = check your wallet balance, regular one not for gamble
-/resolutioncheck = check image resolution and scale you inputted
-/quotebasic = from pillow make you an quote image with your photo profile
-/imagemake = from hackclubai: import image, well just kidding it makes ai image could frmo your hackclub balance or default, and also input your prompt
-/userwheel = well if you played TOD (truth or dare) it choose one person with a bottle apparently when you have a far friends you could use this function
-/whoami = ask ai/llm to search about you
+This is the command list for the bot:
 
+| Command | Description |
+|---|---|
+| `/hello` | Say hello to the bot. Not really an introduction, though. |
+| `/help` | It would joke that it's new there. |
+| `/meme` | Give some jokes??? Well, that's not funny. |
+| `/register` | Register your name for other functions such as gambling and MORE. |
+| `/money input` | Input your income money. |
+| `/money` | Input the money you use. |
+| `/randomjokes` | From `shortjokes.csv`, it picks a random number and imports a joke from the data. |
+| `/crowdfunding` | Ask the crowd for gamble money. |
+| `/redbluegamble` | Gamble for red or blue. It would double the money you input if you win. |
+| `/gambleroullete` | Gamble in roulette. It would multiply your money by 8. |
+| `/gamblecheck` | Check your gambling balance (yes, it's different from the regular money balance). |
+| `/aillm` | Ask AI about things you input. |
+| `/walletroast` | Ask AI to roast your wallet via Hack Club AI. |
+| `/walletcheck` | Check your wallet balance, the regular one, not the gambling balance. |
+| `/resolutioncheck` | Check image resolution and scale. |
+| `/quotebasic` | Use Pillow to make a quote image with your profile photo. |
+| `/imagemake` | From Hack Club AI: import image—well, just kidding. It makes AI images using your Hack Club balance or the default one. You can also input your own prompt. |
+| `/userwheel` | Well, if you played TOD (Truth or Dare), it chooses one person with a bottle. Apparently, when you have faraway friends, you could use this function. |
+| `/whoami` | Ask AI/LLM to search about you. |
 
-list:
-to be honest IDK if this use AI or not why?? i dont remember all commands so for some inspiration i ussualy in stack overflow search about things, understands on how is it works (or maybe try) and apply it in my code with major changes of course because for example if i search for "wheel name for discord bot" it could be an article some early 2023 which have old discord command or its not relevant because for how niched it is so i ussualy split it like: "how to import active user list discord" and similar which? i dont get a real answer in one click because i need to learn and understand on how to integrate it, also this readme is really written by me but in rough im gonna ask AI to wrap it into a good layout but never changed more than that, maybe you could see it because i will do double commit for it!
+## List
+
+To be honest, IDK if this uses AI or not. Why? I don't remember all the commands.
+
+For some inspiration, I usually search for things on Stack Overflow, understand how they work (or maybe try them), and apply them to my code with major changes, of course.
+
+For example, if I search for "wheel name for Discord bot", it could be an article from early 2023 that uses old Discord commands, or it might not be relevant because of how niche the topic is.
+
+So I usually split my searches into smaller questions, like "how to import active user list Discord" and similar queries.
+
+I don't get a real answer in one click because I need to learn and understand how to integrate it into my code.
+
+Also, this README is really written by me, but it's still rough. I'm gonna ask AI to wrap it into a good layout, but never change more than that. Maybe you could see it because I will do a double commit for it!
+
+So yea!
