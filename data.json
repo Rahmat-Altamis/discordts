@@ -1,18 +1,32 @@
 {
-    "123456789": {
-        "current_money": 500000,
-        "money_used": 0,
-        "money_in": 500000,
-        "transaction_history": {
-            "subjects": [
-                "Salary"
-            ],
-            "used_in": [
-                "in"
-            ],
-            "dates": [
-                "2026-12-23 13:30:00"
-            ]
-        }
-    }
+   "123456789": {
+      "current_money": 500000,
+      "money_used": 0,
+      "money_in": 500000,
+      "transaction_history": {
+         "subjects": [
+            "Salary"
+         ],
+         "used_in": [
+            "in"
+         ],
+         "dates": [
+            "2026-12-23 13:30:00"
+         ]
+      }
+   },
+   "1459376315013796026": {
+      "username": "rnbill141210",
+      "gamblemoney": 53,
+      "currentmoney": 0,
+      "usedmoney": 0,
+      "moneyin": 0,
+      "moneyout": 0,
+      "transactionhistory": {
+         "subjects": [],
+         "usedin": [],
+         "date": []
+      },
+      "lastfund": "2026-12-25T14:51:45.755690"
+   }
 }

@@ -40,6 +40,15 @@ Then, input your tokens in `key.json`, which contains:
     "keydc": "your discord bot token"
 }
 ```
+## Code function
+code fucntion
+
+main.py = the main code
+ey.json = for key use
+data.js = where data stored
+
+the rest is probably gitignore or readme or my test platform
+
 
 ## Functions
 

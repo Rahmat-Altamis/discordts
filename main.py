@@ -15,17 +15,26 @@ from PIL import ImageDraw
 from PIL import ImageFont
 import requests
 import base64
+import os
+from pathlib import Path
+from typing import Literal
+
+
+bsdr = Path(__file__).resolve().parent
+fndr = bsdr / "fonts"
 
 with open("ey.json", "r") as inp:
         dta = json.load(inp)
 
+data = json.load(open("data.json", "r", encoding="utf-8"))
+
 hcikey = dta["keyhc"]
-dckey = dta["dckey"]
+dckey = dta["keydc"]
     
 
 
 client = OpenRouter(
-    api_key=("KEYES", ""),
+    api_key=hcikey,
     server_url="https://ai.hackclub.com/proxy/v1",
 )
 
@@ -58,9 +67,6 @@ async def regist(interaction: discord.Interaction):
     names = interaction.user.name
     usid  = interaction.user.id
 
-    with open("data.json", "r") as reg:
-        data = json.load(reg)
-
     if str(usid) in data:
         await interaction.response.send_message("you can't double register mate")
         return
@@ -92,9 +98,6 @@ async def regist(interaction: discord.Interaction):
 async def moneyin(interaction: discord.Interaction, monyinsource: str, hwmnymoney: int = 0):
     usid = interaction.user.id    
 
-    with open("data.json", "r") as input:
-        data = json.load(input)
-
     usid = str(usid)
 
     if usid not in data:
@@ -115,8 +118,8 @@ async def moneyin(interaction: discord.Interaction, monyinsource: str, hwmnymone
         argh = data[usid]["currentmoney"]
         desu = data[usid]["usedmoney"]
 
-        with open("data.json", "w") as json:
-            json.dump(data, json, indent= 3)
+        with open("data.json", "w") as jsn:
+            json.dump(data, jsn, indent= 3)
 
         await interaction.response.send_message(f"inputted data of {hwmnymoney} with source of {monyinsource} you could acces or see your money with check commands")
         await interaction.followup.send(f"currentmoney: {argh}, used money {desu}, money in {data[usid]['moneyin']}")
@@ -130,9 +133,6 @@ async def moneyin(interaction: discord.Interaction, monyinsource: str, hwmnymone
 async def calculate(interaction: discord.Interaction, rsnmoney: str, usedmoney: int = 0):
     usid = str(interaction.user.id)
     names= interaction.user.name
-
-    with open("data.json", "r") as f:
-        data = json.load(f)
 
     if usid not in data:
         await interaction.response.send_message("well i guess you new here, register first then some here again to spend some")
@@ -162,8 +162,8 @@ async def calculate(interaction: discord.Interaction, rsnmoney: str, usedmoney: 
         data[usid]["transactionhistory"]["date"].append(datetime.now().isoformat())
         data[usid]["moneyout"] += usedmoney
         
-        with open("data.json", "w") as json:
-            json.dump(data, json, indent= 3)
+        with open("data.json", "w") as jsn:
+            json.dump(data, jsn, indent= 3)
         
         await interaction.response.send_message(f"i mean you could use someone money right??? i hope youre not in debt though because your money now is {nowmoney}")
         return
@@ -182,8 +182,8 @@ async def calculate(interaction: discord.Interaction, rsnmoney: str, usedmoney: 
     data[usid]["transactionhistory"]["date"].append(datetime.now().isoformat())
     data[usid]["moneyout"] += usedmoney
 
-    with open("data.json", "w") as json:
-     json.dump(data, json, indent= 3)
+    with open("data.json", "w") as jsn:
+     json.dump(data, jsn, indent= 3)
 
     await interaction.response.send_message(f"data in for new transaction {names}!, keep spending your money its chrismast time!")
     await interaction.followup.send(f"currentmoney: {nowmoney}, used money {newusedmoney}, money in {data[usid]['moneyin']} and with the newest out of {usedmoney} with a reason of {rsnmoney}")
@@ -208,19 +208,20 @@ async def hello(interaction: discord.Interaction):
 async def crowdfund(interaction: discord.Interaction):
     usid = str(interaction.user.id)
 
-    with open("data.json", "r") as f:
-            data = json.load(f)
-
     if usid not in data:
         await interaction.response.send_message("mate, register yourself by /register")
         return
 
-    lastpull = data[usid]["lastfund"]
     now = datetime.now()
-    wait = timedelta(hours=24)-(now-lastpull)
-
-    if (now - lastpull) < timedelta(hours=24):
-        await interaction.response.send_message(f"im sorry crowd funding could only be used once per day wait for  {wait}")
+    lastfund = data[usid].get("lastfund")
+    if isinstance(lastfund, list):
+        lastfund = lastfund[-1] if lastfund else None
+    if lastfund:
+        lastpull = datetime.fromisoformat(lastfund)
+        if (now - lastpull) < timedelta(hours=24):
+            wait = timedelta(hours=24) - (now - lastpull)
+            await interaction.response.send_message(f"im sorry crowd funding could only be used once per day wait for  {wait}")
+            return
 
     curgamble = data[usid]["gamblemoney"]
     crowdfunded = random.randint(25, 60)
@@ -228,10 +229,10 @@ async def crowdfund(interaction: discord.Interaction):
     currgamblemoney = curgamble + crowdfunded
 
     data[usid]["gamblemoney"] = currgamblemoney
-    data[usid]["lastfund"].append(datetime.now().isoformat())
+    data[usid]["lastfund"] = now.isoformat()
 
-    with open("data.json", "w") as json:
-     json.dump(data, json, indent= 3)
+    with open("data.json", "w") as wrt:
+     json.dump(data, wrt, indent= 3)
 
     await interaction.response.send_message(f"the crowd fund you {crowdfunded} your balance is now {currgamblemoney}, LETS GO GAMBLING!")
 
@@ -239,17 +240,17 @@ async def crowdfund(interaction: discord.Interaction):
 
 @bot.tree.command(name="redorbluegamble", description="well obviously, gambling you have 2 choice which double or nothing!")
 @app_commands.describe(type="well uhh red or blue do you chose?", gmblemoney="how much money do you want to gamble?")
-async def gamble(interaction: discord.Interaction, type:str, gmblemoney:int = 0):
-    usid = interaction.user.id
+async def gamble(interaction: discord.Interaction, type:Literal["red", "blue"], gmblemoney:int = 0):
+    usid = str(interaction.user.id)
     name = interaction.user.name
 
-    with open("data.json", "r") as f:
-                data = json.load(f)
-
-    curgamble = data[usid]["gamblemoney"]
+    if usid not in data:
+        await interaction.response.send_message("do you forget to register yourself or what, use /register")
+        return
+    curgamble = data[usid].get("gamblemoney", 0)
 
     if gmblemoney<0:
-        rslt = random.randint("red", "blue")
+        rslt = random.choice("red", "blue")
            
         await interaction.response.send_message(f"another people gamble nothing,but the result is {rslt}!")
         return
@@ -261,14 +262,14 @@ async def gamble(interaction: discord.Interaction, type:str, gmblemoney:int = 0)
         return
 
 
-    results = random.randint("red", "blue")
+    results = random.choice(["red", "blue"])
     
     if results==type:
                 so= (curgamble + gmblemoney)
     
                 data[usid]["gamblemoney"]= so
-                with open("data.json", "w") as json:
-                     json.dump(data, json, indent= 3)
+                with open("data.json", "w") as jsn:
+                     json.dump(data, jsn, indent= 3)
     
                 await interaction.response.send_message(f"CONGRATS! {name} you win {gmblemoney*2}!!! with gamble balance of {so}")
                 return
@@ -278,22 +279,22 @@ async def gamble(interaction: discord.Interaction, type:str, gmblemoney:int = 0)
      si=(curgamble - gmblemoney)
 
      data[usid]["gamblemoney"]= si
-     with open("data.json", "w") as json:
-         json.dump(data, json, indent=3)
+     with open("data.json", "w") as jsn:
+         json.dump(data, jsn, indent=3)
 
-     await interaction.response.send_message(f"OOF you lost {gmblemoney} from your wallet try again? (your balance is {si}")
+     await interaction.response.send_message(f"OOF you lost {gmblemoney} from your wallet try again? (your balance is {si})")
 
     
 @bot.tree.command(name="gambleroullete", description="gamble your money in roullete wheel (1-8) with up to 8x multiplier")
 @app_commands.describe(number="choose a number from 1-8", gmblerlt="how much money you wanna spend on the roullete")
-async def roullete(interaction: discord.Interaction, number:int, gmblerlt:int = 0):
-    usid = interaction.user.id
+async def roullete(interaction: discord.Interaction, number:Literal["1", "2", "3", "4", "5","6","7","8"], gmblerlt:int = 0):
+    usid = str(interaction.user.id)
     name = interaction.user.name
 
-    with open("data.json", "r") as f:
-            data = json.load(f)
+    crgamble = data[usid].get("gamblemoney", 0)    
 
-    crgamble = data[usid]["gamblemoney"]    
+    if usid not in data:
+        await interaction.response.send_message("register yourself please")
 
     if gmblerlt<0:
         roullete = random.randint(1, 8)
@@ -303,12 +304,8 @@ async def roullete(interaction: discord.Interaction, number:int, gmblerlt:int = 
     if gmblerlt>crgamble:
         await interaction.response.send_message("GUYS! THIS GUY WANNA ROB ME, HELP!")
         return
-
-    if number not in range(1, 9):
-        await interaction.response.send_message("umm okay but please choose a number from 1 to 8 only, you could count right?")
-        return
-
-    roulleterslt = random.randint(1, 8)
+    
+    roulleterslt = random.choice(["1","2","3","4","5","6","7","8"])
 
     if roulleterslt==number:
         await interaction.response.send_message(f"CONGRATS! {name} you win!")
@@ -316,8 +313,8 @@ async def roullete(interaction: discord.Interaction, number:int, gmblerlt:int = 
         gambling =(crgamble - gmblerlt) + (gmblerlt * 8)
         data[usid]["gamblemoney"]= gambling
 
-        with open("data.json", "w") as json:
-                 json.dump(data, json, indent=3)
+        with open("data.json", "w") as jsn:
+                 json.dump(data, jsn, indent=3)
 
         await interaction.followup.send(f"your win {gmblerlt * 8} and with new balance of {gambling}")
         return
@@ -328,41 +325,26 @@ async def roullete(interaction: discord.Interaction, number:int, gmblerlt:int = 
         gambling =(crgamble - gmblerlt)
         data[usid]["gamblemoney"]= gambling
 
-        with open("data.json", "w") as json:
-                 json.dump(data, json, indent=3)
+        with open("data.json", "w") as jsn:
+                 json.dump(data, jsn, indent=3)
 
         await interaction.followup.send(f"your lost {gmblerlt} and with new balance of {gambling} aww so sad")
         return
 
 @bot.tree.command(name="gamblecheck", description="i mean you wanna gamble but dont know your financial condition right? check it")
 async def chick(interaction: discord.Interaction):
-    usid = interaction.user.id
     name = interaction.user.name
+    usid = str(interaction.user.id)
 
-    with open("data.json", "r") as f:
-            data = json.load(f)
 
     if usid not in data:
-        await interaction.response.send_message("mate, register yourself by /register")
+        await interaction.response.send_message("mate, REGISTER YOURSELF BY THE SLASH COMMAND")
         return
 
-    gamblemoney= data[usid]["gamblemoney"]
+    crb = data[usid].get("gamblemoney", 0)
 
-    if gamblemoney < 0:
-        await interaction.response.send_message("well let me guess.... you either good boy that never gamble, or a worst gambler that lost all your money, anyway your balance is 0 go crowdfunding mate or maybe ask some from yout friends")
-        return
+    await interaction.response.send_message(f"your current gamble balance is {crb}")
 
-    if gamblemoney < 50:
-        await interaction.response.send_message(f"your balance is {gamblemoney} not bad but LETS GO GAMBLING!!!!")
-        return
-
-    if gamblemoney > 100:
-        await interaction.response.send_message(f"your balance is {gamblemoney} nice brother/sister, but dont forget to gamble responsibly")
-        return
-
-    if gamblemoney < 1500:
-        await interaction.response.send_message(f"MAFIA YOU ARE FOR SURE A MAFIA, your balance is {gamblemoney} YOU ARE A MAFIA")
-        return
 
 @bot.tree.command(name="aillm", description="ask him maybe he could give you candy for new year")
 @app_commands.describe(prompt="ask him anything")
@@ -383,16 +365,13 @@ async def roast(interaction: discord.Interaction):
     usid = str(interaction.user.id)
     name = interaction.user.name
 
-    with open("data.json", "r") as f:
-         data = json.load(f)
-
     if usid not in data:
         await interaction.response.send_message("mate, the bot cant roast your wallet when you dont even have one here, register yourself")
         return
 
     wallet = data[usid]["currentmoney"]
 
-    prompt = f"roast this wallet balance of {name} with detailed json in here: {wallet}: with a reason"
+    prompt = f"roast this wallet balance of {name} with the wallet in here: {wallet}: always a plain text and never make it a json"
 
     await interaction.response.defer()
     response = await asyncio.to_thread(
@@ -407,8 +386,6 @@ async def roast(interaction: discord.Interaction):
 async def check(interaction: discord.Interaction):
     usid = str(interaction.user.id)
 
-    with open("data.json", "r") as f:
-            data = json.load(f)
 
     if usid not in data:
         await interaction.response.send_message("mate, REGISTER YOURSELF BY THE SLASH COMMAND")
@@ -468,9 +445,9 @@ async def qt(interaction: discord.Interaction, quote: str):
     wmimg = img.copy()
     drw = ImageDraw.Draw(wmimg)
 
-    main = ImageFont.truetype("droidSans.ttf", 100)
-    s1 = ImageFont.truetype("droidsans.ttf", 50)
-    s2 = ImageFont.truetype("droidsans.ttf", 38)
+    main = ImageFont.truetype(str(fndr / "Inter-Bold.ttf"), 100)
+    s1 = ImageFont.truetype(str(fndr / "Inter-Bold.ttf"), 50)
+    s2 = ImageFont.truetype(str(fndr / "Inter-Bold.ttf"), 38)
 
     width, height = img.size
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -554,7 +531,7 @@ async def eai(interaction: discord.Interaction, prompt: str, hcaikey: str | None
     await interaction.followup.send(file=imf)
 
 @bot.tree.command(name="userwheel", description="choose one person from active people in the server")
-async def trut(interaction: discord.interaction):
+async def trut(interaction: discord.Interaction):
     guild = interaction.guild
     if guild is None:
         await interaction.response.send_message("this command only works inside a server")
@@ -597,17 +574,31 @@ async def whoami(interaction: discord.Interaction):
             "Content-Type": "application/json"
         },
         json={
-            "model": "muse-ember-1.1",
-            "input": prompt,
-            "tools": [
-                {"type": "web_search"}
+            "model": "qwen/qwen3-32b",
+            "messages": [
+                {"role": "user", "content": prompt}
             ]
         },
         timeout=120
     )
     response.raise_for_status()
-    print = response.json()
+    result = response.json()
+    if "choices" in result:
+        text = result["choices"][0]["message"]["content"]
+    else:
+        text = str(result)
 
-    await interaction.followup.send(f"your id is {usid} and the search results is {print}")
+    await interaction.followup.send(f"your id is {usid} and the search results is {text}"[:2000])
+
+_synced = False
+
+@bot.event
+async def on_ready():
+    global _synced
+    if _synced:
+        return
+    _synced = True
+    synced_commands = await bot.tree.sync()
+    print(f"Logged in as {bot.user} - synced {len(synced_commands)} commands: {[cmd.name for cmd in synced_commands]}", flush=True)
 
 bot.run(dckey)
